@@ -3,12 +3,17 @@ import BaseAdapter from './base-adapter.js';
 /**
  * Known YTS mirror domains. YTS rotates its primary domain frequently, so we
  * match the whole family instead of a single hardcoded host. Last verified:
- * yts.pw. yts-official.am is a separate clone with a different DOM.
+ * yts.vg, yts.pw. yts.vg (formerly yts-official.am, which now redirects to it)
+ * is a separate clone with a different DOM.
  */
-const YTS_DOMAINS = ['yts.pw', 'yts-official.am', 'yts.gg', 'yts.bz', 'yts.mx', 'yts.lt', 'yts.am', 'yts.rs'];
+const YTS_DOMAINS = ['yts.vg', 'yts.pw', 'yts-official.am', 'yts.gg', 'yts.bz', 'yts.mx', 'yts.lt', 'yts.am', 'yts.rs'];
+
+// yts.rs, yts.hn: cards carry "Title (year)" in the link's title, like related movies elsewhere.
+const TITLED_CARD = '.card > .image-container-link[title]';
+const POSTER_RS = '.movie-poster .image-container';
 
 /**
- * YTSAdapter - Handles movie detection on YTS (yts.pw, yts-official.am)
+ * YTSAdapter - Handles movie detection on YTS (yts.vg, yts.pw)
  */
 class YTSAdapter extends BaseAdapter {
   /**
@@ -28,8 +33,10 @@ class YTSAdapter extends BaseAdapter {
    */
   getTargetSelectors() {
     return ['.browse-movie-wrap', '#movie-poster', '#similar-movies a', '#movie-related a',
-      // yts-official.am: cards are bare links, poster is .box-img
-      '.full > .browse-movie-link', '.box-img'];
+      // yts.vg: cards are bare links, poster is .box-img
+      '.full > .browse-movie-link', '.box-img',
+      // yts.rs, yts.hn
+      TITLED_CARD, POSTER_RS];
   }
 
   /**
@@ -39,11 +46,12 @@ class YTSAdapter extends BaseAdapter {
    */
   extractTitle(element) {
     if (element.matches('.box-img')) return document.querySelector('.title-year h1')?.textContent;
+    if (element.matches(POSTER_RS)) return document.querySelector('.movie-info h1')?.textContent;
     if (element.matches('.full > .browse-movie-link')) return element.querySelector('.product_name')?.textContent;
     if (element.id === 'movie-poster' || element.closest('#movie-poster')) {
       return document.querySelector('#movie-info h1')?.textContent;
     }
-    if (element.closest('#similar-movies') || element.closest('#movie-related')) {
+    if (element.closest('#similar-movies, #movie-related') || element.matches(TITLED_CARD)) {
       const titleAttr = element.getAttribute('title') || '';
       return titleAttr.replace(/\(\d{4}\)$/, '').trim();
     }
@@ -56,6 +64,10 @@ class YTSAdapter extends BaseAdapter {
    * @returns {number|null} - The movie year, or null if not available
    */
   extractYear(element) {
+    if (element.matches(POSTER_RS)) {
+      const t = document.querySelector('.movie-info h2')?.textContent;
+      return t ? parseInt(t) : null;
+    }
     if (element.matches('.box-img')) {
       const t = document.querySelector('.movie-year-header-row')?.textContent;
       return t ? parseInt(t) : null;
@@ -68,7 +80,7 @@ class YTSAdapter extends BaseAdapter {
       const yearText = document.querySelector('#movie-info h2')?.textContent;
       return yearText ? parseInt(yearText) : null;
     }
-    if (element.closest('#similar-movies') || element.closest('#movie-related')) {
+    if (element.closest('#similar-movies, #movie-related') || element.matches(TITLED_CARD)) {
       const titleAttr = element.getAttribute('title') || '';
       const match = titleAttr.match(/\((\d{4})\)$/);
       return match ? parseInt(match[1]) : null;
@@ -83,14 +95,14 @@ class YTSAdapter extends BaseAdapter {
    * @returns {HTMLElement} - The parent element to inject the badge into
    */
   getBadgeParent(element) {
-    if (element.matches('.box-img')) return element;
+    if (element.matches('.box-img') || element.matches(POSTER_RS)) return element;
     if (element.matches('.full > .browse-movie-link')) {
       return element.querySelector('.product_img') || element;
     }
     if (element.id === 'movie-poster' || element.closest('#movie-poster')) {
       return element;
     }
-    if (element.closest('#similar-movies') || element.closest('#movie-related')) {
+    if (element.closest('#similar-movies, #movie-related') || element.matches(TITLED_CARD)) {
       return element;
     }
     return element.querySelector('.browse-movie-link') || element;

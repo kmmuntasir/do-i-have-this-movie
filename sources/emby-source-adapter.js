@@ -1,5 +1,5 @@
 import BaseSourceAdapter from './base-source-adapter.js';
-import { fuzzyMatch } from './utils/fuzzy-search.js';
+import { fuzzyMatch, matchShow } from './utils/fuzzy-search.js';
 
 class EmbySourceAdapter extends BaseSourceAdapter {
   constructor() {
@@ -85,14 +85,14 @@ class EmbySourceAdapter extends BaseSourceAdapter {
     }
   }
 
-  async checkMovie(title, year) {
+  async checkMovie(title, year, kind) {
     try {
       const userId = await this.getUserId();
       const searchTerm = title.toLowerCase().trim();
       
       const searchParams = new URLSearchParams({
         searchTerm: title,
-        IncludeItemTypes: 'Movie',
+        IncludeItemTypes: kind === 'series' ? 'Series' : 'Movie',
         Recursive: true,
         Fields: 'ProviderIds,UserData'
       });
@@ -109,9 +109,9 @@ class EmbySourceAdapter extends BaseSourceAdapter {
       const data = await response.json();
       const items = data.Items || [];
       
-      // Fuzzy matching
+      const matches = kind === 'series' ? matchShow : fuzzyMatch;
       const match = items.find(item => {
-        return fuzzyMatch(searchTerm, item.Name, year, item.ProductionYear);
+        return matches(searchTerm, item.Name, year, item.ProductionYear);
       });
       
       if (match) {

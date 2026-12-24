@@ -8,7 +8,11 @@
 <body>
   <div class="container">
     <h1>Do I Have This Movie</h1>
-    <p>Check if a movie is available in your media library.</p>
+    <p id="intro">Check if a movie is available in your media library.</p>
+    <div id="no-sources" hidden>
+      <p class="warning">No media library is enabled</p>
+      <p>Badges can't appear yet. Open the settings, turn on Jellyfin, Emby, Plex or Local Files, then press Save.</p>
+    </div>
     <button id="openOptionsBtn">Open Settings</button>
   </div>
   <script src="popup.js"></script>

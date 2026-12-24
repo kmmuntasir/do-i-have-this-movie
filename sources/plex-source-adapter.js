@@ -1,5 +1,5 @@
 import BaseSourceAdapter from './base-source-adapter.js';
-import { fuzzyMatch } from './utils/fuzzy-search.js';
+import { fuzzyMatch, matchShow } from './utils/fuzzy-search.js';
 
 class PlexSourceAdapter extends BaseSourceAdapter {
   constructor() {
@@ -88,14 +88,14 @@ class PlexSourceAdapter extends BaseSourceAdapter {
     }
   }
 
-  async checkMovie(title, year) {
+  async checkMovie(title, year, kind) {
     try {
       const searchTerm = title.toLowerCase().trim();
       
       // Plex uses /library/sections to get library IDs, then search
       const searchParams = new URLSearchParams({
         query: title,
-        type: '1', // 1 = Movie
+        type: kind === 'series' ? '2' : '1', // 1 = Movie, 2 = Show
         X_Plex_Token: this.config.token
       });
       
@@ -112,11 +112,11 @@ class PlexSourceAdapter extends BaseSourceAdapter {
       const data = await response.json();
       const items = data.MediaContainer?.Metadata || [];
       
-      // Fuzzy matching
+      const matches = kind === 'series' ? matchShow : fuzzyMatch;
       const match = items.find(item => {
         const itemTitle = item.title || '';
         const itemYear = item.year;
-        return fuzzyMatch(searchTerm, itemTitle, year, itemYear);
+        return matches(searchTerm, itemTitle, year, itemYear);
       });
       
       if (match) {

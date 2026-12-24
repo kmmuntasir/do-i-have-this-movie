@@ -6,6 +6,9 @@ import EmbySourceAdapter from './sources/emby-source-adapter.js';
 import PlexSourceAdapter from './sources/plex-source-adapter.js';
 import LocalSourceAdapter from './sources/local-source-adapter.js';
 import { pullSources } from './sources/sync.js';
+import { watchCustomSites } from './sites.js';
+
+watchCustomSites();
 
 // Register the Jellyfin adapter
 const jellyfinAdapter = new JellyfinSourceAdapter();
@@ -60,6 +63,12 @@ async function syncSourcesFromStorage() {
       sourceRegistry.disableSource(id);
     }
   }
+
+  // Flag the toolbar icon while nothing is enabled; the popup explains it.
+  const hasLibrary = sourceRegistry.getActiveSources().length > 0;
+  chrome.action.setBadgeText({ text: hasLibrary ? '' : '!' });
+  chrome.action.setBadgeBackgroundColor({ color: '#d93025' });
+  chrome.action.setTitle({ title: hasLibrary ? '' : 'Do I Have This Movie? No media library is enabled' });
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -77,7 +86,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === 'CHECK_MOVIE') {
     ready
-      .then(() => checkAllSources(request.title, request.year))
+      .then(() => checkAllSources(request.title, request.year, request.kind))
       .then(result => sendResponse(result))
       .catch(error => {
         console.error('Error checking movie:', error);
@@ -91,9 +100,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
  * Check all active sources for a movie
  * @param {string} title - Movie title
  * @param {number|string} year - Movie year
+ * @param {'movie'|'series'} kind - What to look for
  * @returns {Promise<Object>} Aggregated results from all sources
  */
-async function checkAllSources(title, year) {
+async function checkAllSources(title, year, kind) {
   const activeSources = sourceRegistry.getActiveSources();
   
   if (activeSources.length === 0) {
@@ -107,7 +117,7 @@ async function checkAllSources(title, year) {
   // Check all sources simultaneously
   const promises = activeSources.map(async ({ id, adapter }) => {
     try {
-      const result = await adapter.checkMovie(title, year);
+      const result = await adapter.checkMovie(title, year, kind);
       return {
         sourceId: id,
         sourceName: adapter.getName(),

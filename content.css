@@ -37,6 +37,39 @@ div.jellyfin-badge > img.jellyfin-badge__logo {
   /* 15px padding + 8px offset */
 }
 
+/* Made2Seed: sit below the "New" label */
+.poster:has(+ div .pill-new) > .jellyfin-badge {
+  top: 40px;
+}
+
+/* yFetch: the quality label takes the top right corner */
+.movie-card .poster-wrap > .jellyfin-badge {
+  right: auto;
+  left: 8px;
+}
+
+/* Goojara: text rows end in a quality label; posters may have a year or episode label on top */
+.mfeed .jellyfin-badge,
+.trending-item > .jellyfin-badge {
+  top: 50%;
+  right: 56px;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+}
+
+.trending-item > .jellyfin-badge {
+  right: 68px;
+}
+
+.dflex a[title] > .hdy ~ .jellyfin-badge {
+  top: 26px;
+}
+
+.poster-item .poster-year ~ .jellyfin-badge {
+  top: 32px;
+}
+
 /* Specific tweaks for Netflix */
 .netflix-card-badge {
   /* Potential class for more specific targeting if needed */

@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Do I Have This Movie?",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Shows a badge on movies on Netflix, IMDb and YTS that are already in your Jellyfin, Emby or Plex library.",
   "permissions": [
-    "storage"
+    "storage",
+    "scripting"
   ],
   "optional_host_permissions": [
     "*://*/*"
@@ -27,6 +28,11 @@
       "matches": [
         "*://*.netflix.com/*",
         "*://*.imdb.com/*",
+        "*://*.made2seed.org/*",
+        "*://*.yfetch.netlify.app/*",
+        "*://*.goojara.to/*",
+        "*://*.goojara.fyi/*",
+        "*://*.yts.vg/*",
         "*://*.yts.pw/*",
         "*://*.yts-official.am/*",
         "*://*.yts.gg/*",
@@ -55,17 +61,9 @@
         "icons/badge.svg"
       ],
       "matches": [
-        "*://*.netflix.com/*",
-        "*://*.imdb.com/*",
-        "*://*.yts.pw/*",
-        "*://*.yts-official.am/*",
-        "*://*.yts.gg/*",
-        "*://*.yts.bz/*",
-        "*://*.yts.mx/*",
-        "*://*.yts.lt/*",
-        "*://*.yts.am/*",
-        "*://*.yts.rs/*"
-      ]
+        "*://*/*"
+      ],
+      "use_dynamic_url": true
     }
   ]
 }

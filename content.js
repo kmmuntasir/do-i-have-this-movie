@@ -5,25 +5,31 @@ import registry from './adapters/adapter-registry.js';
 import netflixAdapter from './adapters/netflix-adapter.js';
 import imdbAdapter from './adapters/imdb-adapter.js';
 import ytsAdapter from './adapters/yts-adapter.js';
+import made2seedAdapter from './adapters/made2seed-adapter.js';
+import yfetchAdapter from './adapters/yfetch-adapter.js';
+import goojaraAdapter from './adapters/goojara-adapter.js';
 
 // Register all adapters
 registry.register(netflixAdapter);
 registry.register(imdbAdapter);
 registry.register(ytsAdapter);
+registry.register(made2seedAdapter);
+registry.register(yfetchAdapter);
+registry.register(goojaraAdapter);
 
 function init() {
     const hostname = window.location.hostname;
     const adapter = registry.getAdapter(hostname);
-
-    if (!adapter) return;
+    // Any other host is a site the user added in settings: try every movie-site layout.
+    const adapters = adapter ? [adapter] : [ytsAdapter, made2seedAdapter, yfetchAdapter, goojaraAdapter];
 
     // document.body can be null if the script is injected before the body exists
     if (!document.body) {
-        document.addEventListener('DOMContentLoaded', () => start(adapter), { once: true });
+        document.addEventListener('DOMContentLoaded', () => adapters.forEach(start), { once: true });
         return;
     }
 
-    start(adapter);
+    adapters.forEach(start);
 }
 
 function start(adapter) {
@@ -40,7 +46,6 @@ function start(adapter) {
 
 async function processItems(adapter) {
     const selectors = adapter.getTargetSelectors();
-    let warnedNoSources = false;
 
     for (const selector of selectors) {
         const items = document.querySelectorAll(selector);
@@ -66,7 +71,8 @@ async function processItems(adapter) {
                 response = await chrome.runtime.sendMessage({
                     type: 'CHECK_MOVIE',
                     title: title.trim(),
-                    year: year
+                    year: year,
+                    kind: adapter.extractKind(item)
                 });
             } catch (error) {
                 // Clear the in-flight mark so a later pass can retry.
@@ -77,18 +83,8 @@ async function processItems(adapter) {
 
             item.dataset.jellyfinChecked = 'done';
 
-            if (!response || !response.success) continue;
-
-            if (!response.results || response.results.length === 0) {
-                if (!warnedNoSources) {
-                    warnedNoSources = true;
-                    console.warn(
-                        '[Do I Have This Movie] No library sources are enabled. ' +
-                        'Configure Jellyfin/Emby/Plex/Local folders in the extension options.'
-                    );
-                }
-                continue;
-            }
+            // No results means no source is enabled; the popup and toolbar icon say so.
+            if (!response || !response.success || !response.results) continue;
 
             const foundSources = response.results.filter(r => r.found);
             if (foundSources.length > 0) {
@@ -134,7 +130,7 @@ function injectBadge(item, parent, foundSources) {
     pinStyle(logo, {
         width: '70%', height: '70%', display: 'block', boxSizing: 'content-box',
         minWidth: '0', minHeight: '0', maxWidth: 'none', maxHeight: 'none',
-        margin: '0', padding: '0', border: '0', objectFit: 'contain',
+        margin: '0', padding: '0', border: '0', background: 'none', objectFit: 'contain',
         flex: '0 0 auto', filter: 'none'
     });
 

@@ -45,6 +45,15 @@ export default class BaseAdapter {
   }
 
   /**
+   * Tells whether an element is a movie or a show
+   * @param {HTMLElement} element - The movie card element
+   * @returns {'movie'|'series'}
+   */
+  extractKind(element) {
+    return 'movie';
+  }
+
+  /**
    * Returns the parent element for badge injection
    * @param {HTMLElement} element - The movie card element
    * @returns {HTMLElement} - The parent element to inject the badge into

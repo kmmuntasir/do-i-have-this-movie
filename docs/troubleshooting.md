@@ -142,7 +142,7 @@ Check if the website is supported:
 |---------|--------|
 | Netflix | ✅ Fully Supported |
 | IMDb | ✅ Fully Supported |
-| YTS (yts.gg) | ✅ Fully Supported |
+| YTS (yts.vg, yts.pw) | ✅ Fully Supported |
 | Letterboxd | ⚠️ Partially Implemented |
 
 If the website isn't supported, badges won't appear.
@@ -465,18 +465,17 @@ Test if the extension is causing the issue:
 2. The extension uses the hero section year
 3. May not work correctly on all IMDb pages
 
-### YTS (yts.gg)
+### YTS (yts.vg, yts.pw)
 
 > **Note:** YTS rotates its primary domain frequently (yts.bz → yts.mx → yts.gg, and back).
 > The adapter matches a list of known mirror domains. If badges stop appearing on a
-> brand-new domain, add it to `YTS_DOMAINS` in `adapters/yts-adapter.js` **and** to the
-> `content_scripts[0].matches` and `web_accessible_resources[0].matches` lists in
-> `manifest.json`, then run `npm run build`.
+> brand-new domain, add it under **Extra sites** in the settings. To support it for everyone, add it to `YTS_DOMAINS` in `adapters/yts-adapter.js` **and** to the
+> `content_scripts[0].matches` list in `manifest.json`, then run `npm run build`.
 
 #### Issue: Badges not appearing on YTS
 
 **Solutions:**
-1. Ensure you're on `yts.gg` (or another supported mirror such as `yts.bz` / `yts.mx`)
+1. Ensure you're on `yts.vg` or `yts.pw` (or another supported mirror listed in the README)
 2. Try the main page and individual movie pages
 3. Check console for errors
 4. Verify your library contains the titles

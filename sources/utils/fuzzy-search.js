@@ -26,6 +26,21 @@ export function fuzzyMatchYear(year1, year2) {
 }
 
 /**
+ * Match a show. Sites often list shows without a year, so the title must be equal
+ * (ignoring case, punctuation and a trailing "(US)" or "(2014)"), not just
+ * contained: "You" would otherwise match "Young Sheldon".
+ * @param {string} title - The show title on the page
+ * @param {string} itemTitle - The title in the library
+ * @param {number} year - The show's first year on the page
+ * @param {number} itemYear - The first year in the library
+ * @returns {boolean} True if both are the same show
+ */
+export function matchShow(title, itemTitle, year, itemYear) {
+  const letters = (s) => s.replace(/\s*\([^)]*\)\s*$/, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  return letters(title) === letters(itemTitle) && fuzzyMatchYear(year, itemYear);
+}
+
+/**
  * Perform combined fuzzy matching
  * @param {string} searchTerm - The search term
  * @param {string} itemTitle - The title to match against

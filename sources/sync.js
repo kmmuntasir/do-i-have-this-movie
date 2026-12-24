@@ -1,4 +1,4 @@
-// Opt-in sync of source settings through the user's Chrome account.
+// Sync of source settings through the user's Chrome account. On unless turned off.
 // `chrome.storage.local.sources` stays the working copy everywhere else; this
 // module mirrors it to `chrome.storage.sync`. The Local Files source is never
 // synced: its folder access and file index belong to one device.
@@ -12,22 +12,22 @@ const withoutLocal = (sources = {}) => {
 
 export async function isSyncEnabled() {
   const { syncEnabled } = await chrome.storage.local.get('syncEnabled');
-  return syncEnabled === true;
+  return syncEnabled !== false;
 }
 
-/** Mirror local settings to the account. No-op unless the user opted in. */
+/** Mirror local settings to the account. No-op if the user turned sync off. */
 export async function pushSources(sources) {
   if (!(await isSyncEnabled())) return;
   await chrome.storage.sync.set({ [KEY]: withoutLocal(sources) });
 }
 
-/** Copy account settings into local storage, keeping this device's Local Files config. */
+/** Merge account settings into local storage. Sources saved only on this device are kept. */
 export async function pullSources() {
   if (!(await isSyncEnabled())) return false;
   const remote = (await chrome.storage.sync.get(KEY))[KEY];
   if (!remote) return false;
   const local = (await chrome.storage.local.get(KEY))[KEY] || {};
-  const merged = { ...remote, ...(local.local ? { local: local.local } : {}) };
+  const merged = { ...local, ...remote };
   if (JSON.stringify(merged) === JSON.stringify(local)) return false; // also stops sync/local echo loops
   await chrome.storage.local.set({ [KEY]: merged });
   return true;

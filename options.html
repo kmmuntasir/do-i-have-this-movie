@@ -13,10 +13,26 @@
       <label class="toggle">
         <input type="checkbox" id="sync-enabled">
         <span class="slider"></span>
-        <span class="label-text">Sync settings across my devices (Chrome account)</span>
+        <span class="label-text">Sync server settings across my devices (Chrome account)</span>
       </label>
-      <p class="note">Off by default. When on, server URLs and API keys are stored in your Google account through Chrome sync, readable by anyone with access to that account (set a sync passphrase in Chrome to encrypt them). Local Files settings are never synced. Turning this off deletes the synced copy.</p>
+      <p class="note">When on, server URLs and API keys are stored in your Google account through Chrome sync when you press Save, readable by anyone with access to that account (set a sync passphrase in Chrome to encrypt them). Local Files settings are never synced. Turning this off deletes the synced copy.</p>
       <div class="status" id="sync-status"></div>
+    </div>
+
+    <div class="source-section">
+      <div class="source-header"><h2>Extra sites</h2></div>
+      <form class="config-form" id="site-form">
+        <div class="field-group">
+          <label for="site-input">Site address</label>
+          <input type="text" id="site-input" placeholder="yts.example" autocomplete="off" spellcheck="false" aria-describedby="site-note">
+        </div>
+        <div class="button-group">
+          <button type="submit">Add site</button>
+        </div>
+      </form>
+      <ul class="site-list" id="site-list"></ul>
+      <div class="status" id="site-status" role="status"></div>
+      <p class="note" id="site-note">For a supported site that moved to a new domain, or a clone of one. Badges appear if the site uses a known YTS, Made2Seed, yFetch or Goojara page layout; reload its open tabs after adding it. This list always syncs through your Chrome account. Chrome asks for access to each site once per device.</p>
     </div>
 
     <div class="sources-container">

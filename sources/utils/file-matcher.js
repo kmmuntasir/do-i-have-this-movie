@@ -1,4 +1,4 @@
-import { fuzzyMatch } from './fuzzy-search.js';
+import { fuzzyMatch, matchShow } from './fuzzy-search.js';
 
 /**
  * File name matching utilities for local file system sources
@@ -101,6 +101,21 @@ export function searchMovieFiles(queryTitle, queryYear, fileNames) {
   }
   
   return { found: false };
+}
+
+/**
+ * Match a show against an episode file ("Show.Name.2020.S01E02.mkv").
+ * @param {string} title - The show title
+ * @param {number} year - The show's first year
+ * @param {string} fileName - The file name to match against
+ * @returns {boolean} True if the file is an episode of the show
+ */
+export function matchShowFile(title, year, fileName) {
+  const episode = fileName.match(/^(.+?)[ ._-]*(?:\(?((?:19|20)\d{2})\)?[ ._-]*)?s\d{1,2}[ ._-]?e\d/i);
+  // A file in a "Show (2020)" folder is indexed under the folder's name.
+  const file = episode ? { title: episode[1], year: parseInt(episode[2]) || null } : extractMovieInfo(fileName);
+  if (!episode && !file.year) return false;
+  return matchShow(title, file.title, year, file.year);
 }
 
 /**

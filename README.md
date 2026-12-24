@@ -16,7 +16,7 @@ Browse Netflix, IMDb or YTS as usual. A small badge appears on every title that 
 - **Multiple servers.** Jellyfin, Emby and Plex. Enable any combination; sources are queried in parallel.
 - **Fuzzy matching.** Matches by title and year, tolerating punctuation, casing and subtitle differences.
 - **Works with dynamic pages.** Picks up content that loads while you scroll or navigate.
-- **Private.** Credentials stay in your browser, unless you opt in to syncing settings through your Chrome account. The only network requests go to the servers you configure. See [PRIVACY.md](PRIVACY.md).
+- **Private.** Credentials stay in your browser and, unless you turn sync off in the settings, your own Chrome account. The only network requests go to the servers you configure. See [PRIVACY.md](PRIVACY.md).
 
 ![The Godfather on YTS with badges on the poster and similar movies](docs/screenshots/yts-3.png)
 
@@ -35,9 +35,14 @@ Browse Netflix, IMDb or YTS as usual. A small badge appears on every title that 
 |---------|---------|
 | Netflix | `netflix.com` |
 | IMDb | `imdb.com` |
-| YTS | `yts.pw`, `yts-official.am`, and older mirrors (`yts.gg`, `yts.bz`, `yts.mx`, `yts.lt`, `yts.am`, `yts.rs`) |
+| YTS | `yts.vg` (formerly `yts-official.am`), `yts.pw`, and older mirrors (`yts.gg`, `yts.bz`, `yts.mx`, `yts.lt`, `yts.am`, `yts.rs`) |
+| Made2Seed (movies and shows) | `made2seed.org` |
+| yFetch | `yfetch.netlify.app` |
+| Goojara (movies and shows) | `goojara.to`, `goojara.fyi` |
 
-Want another site? See [Adding new websites](docs/adding-new-websites.md). Adapters are small.
+A site moved to a new domain? Open the settings page and add the new domain under **Extra sites**. Badges appear if the site uses a known YTS, Made2Seed, yFetch or Goojara page layout. The list syncs through your Chrome account; Chrome asks for access once per device.
+
+Want a site with a different layout? See [Adding new websites](docs/adding-new-websites.md). Adapters are small.
 
 ## Supported media servers
 

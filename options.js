@@ -1,5 +1,6 @@
 import sourceRegistry from './sources/source-registry.js';
 import { isSyncEnabled, setSyncEnabled } from './sources/sync.js';
+import { parseHost, originFor, isBuiltIn, hasAccess, getCustomSites, addCustomSite, removeCustomSite } from './sites.js';
 import { extractMovieInfo, isMovieFile } from './sources/utils/file-matcher.js';
 
 // Source configuration
@@ -28,6 +29,7 @@ async function init() {
   setupEventListeners();
   await setupLocalFolder();
   await setupSyncToggle();
+  await setupExtraSites();
 }
 
 // Load all source configurations
@@ -285,6 +287,65 @@ async function setupSyncToggle() {
       status.textContent = `Sync failed: ${error.message}`;
     }
   });
+}
+
+// ---- Extra sites ----
+
+async function setupExtraSites() {
+  const input = document.getElementById('site-input');
+  document.getElementById('site-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const host = parseHost(input.value);
+    if (!host) return showStatus('site', 'Enter a site address such as yts.example.', 'error');
+    if (isBuiltIn(host)) return showStatus('site', `${host} is already supported.`, 'info');
+    allowSite(host).then((added) => { if (added) input.value = ''; });
+  });
+  // Also covers changes that arrive from another device, or access revoked in Chrome.
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'sync' && changes.customSites) renderSites();
+  });
+  chrome.permissions.onAdded.addListener(renderSites);
+  chrome.permissions.onRemoved.addListener(renderSites);
+  await renderSites();
+}
+
+/** Must be called straight from a user gesture, or Chrome refuses the prompt. */
+async function allowSite(host) {
+  try {
+    if (!(await chrome.permissions.request({ origins: [originFor(host)] }))) {
+      showStatus('site', `Permission to access ${host} was denied.`, 'error');
+      return false;
+    }
+    await addCustomSite(host);
+    showStatus('site', `${host} added. Reload its open tabs.`, 'success');
+    return true;
+  } catch (error) {
+    showStatus('site', `Error: ${error.message}`, 'error');
+    return false;
+  }
+}
+
+async function renderSites() {
+  const sites = await getCustomSites();
+  const access = await Promise.all(sites.map(hasAccess));
+  document.getElementById('site-list').replaceChildren(...sites.map((host, i) => {
+    const row = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = access[i] || isBuiltIn(host) ? host : `${host} (needs access on this device)`;
+    row.append(name);
+    const button = (text, onClick) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.setAttribute('aria-label', `${text} ${host}`);
+      b.addEventListener('click', onClick);
+      row.append(b);
+    };
+    if (!access[i] && !isBuiltIn(host)) button('Allow', () => allowSite(host));
+    button('Remove', () => removeCustomSite(host)
+      .catch((error) => showStatus('site', `Error: ${error.message}`, 'error')));
+    return row;
+  }));
 }
 
 // Show status message

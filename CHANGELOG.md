@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-25
+
+### Added
+- Extra sites: enable badges on any site that uses a known page layout, from the settings page. The list syncs through your Chrome account.
+- `made2seed.org` support, for movies and shows. Shows are looked up as series in Jellyfin, Emby, Plex and local episode files.
+- `yfetch.netlify.app` support.
+- `goojara.to` and `goojara.fyi` support, for movies and shows.
+- The popup and toolbar icon say when no media library is enabled.
+- The popup and settings page follow the system's dark or light theme.
+
+### Changed
+- Server settings now sync through your Chrome account by default. They are uploaded when you press Save; turn sync off in the settings to keep them on one device.
+
+### Fixed
+- Synced settings no longer replace servers saved only on this device.
+- Badges work again on `yts-official.am`, which moved to `yts.vg`.
+- Badges now appear on `yts.rs`, which uses a third page layout.
+
 ## [1.1.1] - 2026-11-22
 
 ### Fixed

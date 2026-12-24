@@ -2,6 +2,11 @@
   box-sizing: border-box;
 }
 
+/* Follow the system theme: default background, text and button colors switch with it. */
+:root {
+  color-scheme: light dark;
+}
+
 body {
   width: 350px;
   padding: 16px;
@@ -18,7 +23,14 @@ body {
 h1 {
   margin: 0;
   font-size: 18px;
-  color: #333;
+}
+
+.warning {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: light-dark(#b3261e, #ff8a80);
 }
 
 h2 {

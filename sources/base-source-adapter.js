@@ -36,12 +36,13 @@ export default class BaseSourceAdapter {
   }
 
   /**
-   * Check if a movie exists in the source
+   * Check if a movie or show exists in the source
    * @param {string} title - Movie title
    * @param {number} year - Movie release year
+   * @param {'movie'|'series'} kind - What to look for
    * @returns {Promise<{found: boolean, movie?: Object}>}
    */
-  async checkMovie(title, year) {
+  async checkMovie(title, year, kind) {
     throw new Error('checkMovie() must be implemented by subclass');
   }
 

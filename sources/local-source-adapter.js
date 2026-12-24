@@ -1,5 +1,5 @@
 import BaseSourceAdapter from './base-source-adapter.js';
-import { searchMovieFiles } from './utils/file-matcher.js';
+import { searchMovieFiles, matchShowFile } from './utils/file-matcher.js';
 
 class LocalSourceAdapter extends BaseSourceAdapter {
   constructor() {
@@ -43,8 +43,10 @@ class LocalSourceAdapter extends BaseSourceAdapter {
     return { success: true };
   }
 
-  async checkMovie(title, year) {
-    const result = searchMovieFiles(title, year, await this.getAllMovieFiles());
+  async checkMovie(title, year, kind) {
+    const files = await this.getAllMovieFiles();
+    if (kind === 'series') return { found: files.some((name) => matchShowFile(title, year, name)) };
+    const result = searchMovieFiles(title, year, files);
     if (!result.found) return { found: false };
     return { found: true, movie: { id: result.fileName, name: result.title, year: result.year } };
   }

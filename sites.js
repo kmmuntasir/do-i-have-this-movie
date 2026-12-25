@@ -20,15 +20,20 @@ export function parseHost(input) {
 
 export const originFor = (host) => `*://*.${host}/*`;
 
-/** True if the manifest patterns (`*://*.domain/*`) already cover the host. */
+/** Domain of a manifest pattern (`*://*.domain/*`). */
+export const domainOf = (pattern) => pattern.slice('*://*.'.length, -'/*'.length);
+
+/** True if the manifest patterns already cover the host. */
 export function isCovered(host, patterns) {
   return patterns.some((pattern) => {
-    const domain = pattern.slice('*://*.'.length, -'/*'.length);
+    const domain = domainOf(pattern);
     return host === domain || host.endsWith(`.${domain}`);
   });
 }
 
 const builtInScript = () => chrome.runtime.getManifest().content_scripts[0];
+
+export const builtInSites = () => builtInScript().matches.map(domainOf);
 
 export const isBuiltIn = (host) => isCovered(host, builtInScript().matches);
 

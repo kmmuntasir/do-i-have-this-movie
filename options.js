@@ -1,6 +1,6 @@
 import sourceRegistry from './sources/source-registry.js';
 import { isSyncEnabled, setSyncEnabled } from './sources/sync.js';
-import { parseHost, originFor, isBuiltIn, hasAccess, getCustomSites, addCustomSite, removeCustomSite } from './sites.js';
+import { parseHost, originFor, isBuiltIn, builtInSites, hasAccess, getCustomSites, addCustomSite, removeCustomSite } from './sites.js';
 import { extractMovieInfo, isMovieFile } from './sources/utils/file-matcher.js';
 
 // Source configuration
@@ -29,6 +29,7 @@ async function init() {
   setupEventListeners();
   await setupLocalFolder();
   await setupSyncToggle();
+  renderBuiltInSites();
   await setupExtraSites();
 }
 
@@ -289,7 +290,15 @@ async function setupSyncToggle() {
   });
 }
 
-// ---- Extra sites ----
+// ---- Supported and extra sites ----
+
+function renderBuiltInSites() {
+  document.getElementById('built-in-sites').append(...builtInSites().map((host) => {
+    const item = document.createElement('li');
+    item.textContent = host;
+    return item;
+  }));
+}
 
 async function setupExtraSites() {
   const input = document.getElementById('site-input');

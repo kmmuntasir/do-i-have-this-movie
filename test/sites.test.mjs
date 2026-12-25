@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHost, isCovered } from '../sites.js';
+import { readFileSync } from 'node:fs';
+import { parseHost, isCovered, domainOf } from '../sites.js';
 
 test('parseHost accepts URLs and bare domains', () => {
   assert.equal(parseHost(' https://www.YTS.foo/movie/x?y=1 '), 'yts.foo');
@@ -20,4 +21,11 @@ test('isCovered matches the domain and its subdomains only', () => {
   assert.equal(isCovered('yts.vg', patterns), true);
   assert.equal(isCovered('en.yts.vg', patterns), true);
   assert.equal(isCovered('notyts.vg', patterns), false);
+});
+
+test('every manifest pattern reads back as a plain domain', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
+  for (const pattern of manifest.content_scripts[0].matches) {
+    assert.equal(`*://*.${parseHost(domainOf(pattern))}/*`, pattern);
+  }
 });
